@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>abdeljalil.exe — Birthday Edition</title>
+<style>
+:root{--pink:#f39be8;--purple:#9d70e8;--ink:#100b20}
+*{box-sizing:border-box} body{margin:0;background:#080610;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+#wrap{height:100dvh;display:grid;place-items:center;padding:10px}
+#game{position:relative;width:min(100%,1100px);aspect-ratio:16/10;max-height:calc(100dvh - 20px);background:#170f2b;border:2px solid #6f4a91;border-radius:16px;overflow:hidden;box-shadow:0 0 35px #8f45bd55}
+canvas{display:block;width:100%;height:100%;image-rendering:auto}
+#hud{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.pill{background:#100a22d9;border:1px solid #d88de7;border-radius:12px;padding:7px 12px;font-size:clamp(10px,1.5vw,14px);box-shadow:0 0 14px #b15bd744}
+#hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#100a22eF;border:1px solid var(--pink);border-radius:12px;padding:9px 16px;font-size:clamp(11px,1.7vw,15px);text-align:center;min-width:45%;pointer-events:none}
+#interact{position:absolute;right:18px;bottom:15px;border:1px solid #ffd1fa;background:#8b4eae;color:white;border-radius:50%;width:48px;height:48px;font-size:18px;display:none}
+#touch{position:absolute;left:12px;bottom:12px;display:none;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,34px);gap:3px;opacity:.78}
+#touch button{border:1px solid #e8b3f5;background:#211538cc;color:#fff;border-radius:8px;font-size:17px}
+#touch button[data-dir="up"]{grid-column:2}#touch button[data-dir="left"]{grid-column:1;grid-row:2}#touch button[data-dir="down"]{grid-column:2;grid-row:2}#touch button[data-dir="right"]{grid-column:3;grid-row:2}
+.overlay{position:absolute;inset:0;background:#080615eF;display:none;align-items:center;justify-content:center;padding:18px}
+.window{width:min(720px,96%);max-height:94%;overflow:auto;background:linear-gradient(145deg,#211536,#100b20);border:1px solid #d58ae7;border-radius:16px;padding:clamp(14px,3vw,26px);box-shadow:0 0 35px #a84ecb55}
+.bar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #6c4a81;padding-bottom:12px;margin-bottom:16px}
+h1{font-size:clamp(19px,3vw,30px);margin:0;color:#f5b0ee}h2{font-size:clamp(17px,2.4vw,23px);margin:8px 0;color:#f3b4ec}
+p{color:#e6d9ef;line-height:1.6;font-size:clamp(13px,1.8vw,16px)}
+.close{background:#4b285d;color:white;border:1px solid #e5a5f2;border-radius:8px;padding:7px 12px}
+.desktop{background:linear-gradient(135deg,#251447,#11152d);border:1px solid #8965bd;border-radius:12px;padding:14px;min-height:290px}
+.icons{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:12px}
+.app{background:#251a3e;border:1px solid #79599e;color:#fff;border-radius:12px;padding:14px 8px;min-height:100px;cursor:pointer}
+.app:hover{background:#493064;transform:translateY(-2px)}.app b{display:block;font-size:28px;margin-bottom:5px}.app span{font-size:12px}
+button{cursor:pointer}
+.choice{background:#38234e;color:#fff;border:1px solid #d98be8;border-radius:10px;padding:11px 15px;margin:5px}
+.gift-pop{font-size:76px;text-align:center;animation:giftOpen .8s ease both;filter:drop-shadow(0 0 18px #f3a0ed)}
+@keyframes giftOpen{0%{transform:scale(.25) rotate(-18deg);opacity:0}65%{transform:scale(1.18) rotate(8deg)}100%{transform:scale(1);opacity:1}}
+.gift-note{border:1px dashed #e6a1ec;border-radius:12px;padding:15px;text-align:center;background:#291a40}
+#toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#130d24f2;border:1px solid #f1a8ed;border-radius:14px;padding:20px;display:none;text-align:center;width:min(80%,420px)}
+@media(max-width:650px){#touch{display:grid}#hint{bottom:8px;left:50%;min-width:42%;max-width:48%;padding:7px 9px}#interact{display:block}#hud{inset:7px 8px auto}.pill{padding:5px 8px}}
+</style>
+</head>
+<body><div id="wrap"><div id="game">
+<audio id="roomMusic" src="AUDIO-2026-12-18-23-20-14.mp3" loop preload="auto"></audio>
+<canvas id="c" width="1000" height="625"></canvas>
+<div id="hud"><div class="pill">♥ ♥ ♥ ♡ <span style="color:#e9a5ef">abdeljalil.exe</span></div><div class="pill">WASD / ↑ ↓ ← →</div></div>
+<div id="hint">Explore the room and find your birthday surprise.</div>
+<div id="touch"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+<button id="interact" aria-label="Interact">E</button>
+<div id="desktop" class="overlay"><div class="window">
+<div class="bar"><h1>abdeljalil's Desktop ♡</h1><button class="close" onclick="closeOverlay()">✕</button></div>
+<div class="desktop"><p style="margin-top:0">WELCOME BACK, abdeljalil. Choose an icon to explore.</p><div class="icons">
+<button class="app" onclick="openApp('message')"><b>💌</b><span>Secret.txt</span></button>
+<button class="app" onclick="openApp('birthday')"><b>🎂</b><span>Birthday.exe</span></button>
+<button class="app" onclick="openApp('game')"><b>🎮</b><span>Mini Game</span></button>
+<button class="app" onclick="openApp('gift')"><b>🎁</b><span>Gift_box</span></button>
+<button class="app" onclick="openApp('dance')"><b>💃</b><span>Celebration Dance</span></button>
+</div></div><p>Tip: close the desktop and keep exploring. There are secrets outside, too.</p>
+</div></div>
+<div id="appview" class="overlay"><div class="window"><div class="bar"><h1 id="appTitle">File</h1><button class="close" onclick="closeApp()">✕</button></div><div id="appContent"></div></div></div>
+<div id="toast"></div>
+</div></div>
+<script>
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const hint=document.getElementById('hint'),desktop=document.getElementById('desktop'),appview=document.getElementById('appview'),toast=document.getElementById('toast');
+const boy={x:490,y:470,dir:1,walk:0}; const keys={}; let near=null,locked=false,foundGift=false,toastTimer=0,returnToDesktop=false;
+const objects=[
+ {id:'pc',x:170,y:355,r:75,label:'Gaming PC',msg:'Press E to use the computer'},
+ {id:'bed',x:795,y:420,r:92,label:'Bed',msg:'A suspiciously fluffy bed...'},
+ {id:'shelf',x:120,y:190,r:75,label:'Bookshelf',msg:'There is a tiny note behind a book.'},
+ {id:'box',x:840,y:530,r:65,label:'Gift box',msg:'A little birthday surprise is waiting.'},
+ {id:'door',x:930,y:275,r:65,label:'Door',msg:'The final area is still locked.'}
+];
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function text(t,x,y,size=16,c='#fff'){ctx.fillStyle=c;ctx.font=`${size}px system-ui`;ctx.fillText(t,x,y)}
+function drawRoom(){
+ let g=ctx.createLinearGradient(0,0,0,625);g.addColorStop(0,'#24183e');g.addColorStop(1,'#100d20');rect(0,0,1000,625,g);
+ // back wall and floor
+ poly([[0,0],[1000,0],[1000,390],[0,390]],'#241a3b');poly([[0,390],[1000,390],[1000,625],[0,625]],'#211631');
+ for(let x=0;x<1000;x+=65){rect(x,388,2,237,'#382448')}
+ for(let y=420;y<625;y+=48)rect(0,y,1000,1,'#382448');
+ // wall panels
+ for(let x=25;x<980;x+=95)rect(x,28,1,330,'#38294c');
+ // window
+ rect(700,35,255,225,'#11172d');rect(710,45,235,205,'#151c39');for(let i=0;i<18;i++){let x=720+(i*47)%210,y=70+(i*67)%160;rect(x,y,3,3,'#f3b6db')}
+ rect(817,45,3,205,'#4e4169');rect(710,145,235,3,'#4e4169');text('☾',850,115,46,'#f3b5f0');
+ // birthday banner
+ rect(365,38,245,80,'#3a2456');text('HAPPY BIRTHDAY',390,82,24,'#f6a9ec');text('✦  ✦  ✦',450,105,18,'#e5a0e9');
+ // shelf
+ rect(25,160,235,13,'#6b4771');rect(35,95,220,65,'#352346');for(let i=0;i<9;i++){rect(45+i*22,105,13,48,['#a47bc1','#6f568f','#b77aa9'][i%3])}
+ // desk and PC
+ rect(25,350,300,18,'#69436c');rect(45,368,15,115,'#4b3459');rect(290,368,15,115,'#4b3459');
+ rect(75,245,175,102,'#080c1c');rect(84,254,157,83,'#27204b');text('=^.^=',132,305,28,'#bb8aff');rect(140,350,42,8,'#8e6ab1');rect(95,375,130,7,'#15101e');
+ // gaming chair
+ ctx.fillStyle='#141020';ctx.beginPath();ctx.roundRect(335,300,90,160,25);ctx.fill();ctx.strokeStyle='#8c5ba5';ctx.stroke();rect(350,450,60,10,'#59406b');
+ // bed
+ rect(650,365,310,175,'#302449');rect(660,345,300,85,'#58416d');rect(660,410,300,125,'#30213f');rect(680,365,95,55,'#b18ac1');rect(785,365,95,55,'#49365d');text('♡',875,475,42,'#e89de8');
+ // plant and decorations
+ rect(585,305,48,42,'#744d77');poly([[585,305],[608,250],[620,305]],'#49765d');poly([[610,305],[645,265],[628,310]],'#56815f');poly([[606,305],[570,275],[594,315]],'#456c55');
+ // rug
+ ctx.fillStyle='#302044';ctx.beginPath();ctx.ellipse(500,545,260,65,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#8c5a9c';ctx.stroke();
+ // gift box
+ rect(805,515,65,48,'#a24e91');rect(830,515,12,48,'#f1b1e7');rect(805,530,65,10,'#f1b1e7');text('✦',827,510,20,'#fff');
+ // door
+ rect(925,190,58,185,'#39264b');rect(934,199,40,168,'#5b3b69');ctx.beginPath();ctx.arc(965,285,4,0,7);ctx.fillStyle='#f6b6ed';ctx.fill();
+ // subtle sparkles
+ for(let i=0;i<18;i++){let x=(i*173+40)%990,y=(i*83+25)%330;ctx.fillStyle='#e7a5ed88';ctx.fillRect(x,y,3,3)}
+}
+function drawBoy(){
+ const x=boy.x,y=boy.y+Math.sin(boy.walk)*2;
+ // shadow
+ ctx.fillStyle='#08061088';ctx.beginPath();ctx.ellipse(x,y+5,28,9,0,0,7);ctx.fill();
+ // legs gray wide pants
+ poly([[x-17,y-38],[x-2,y-38],[x-4,y+2],[x-20,y+2]],'#a7a7b5','#5f5b70');
+ poly([[x+2,y-38],[x+18,y-38],[x+23,y+2],[x+5,y+2]],'#b2b1bd','#5f5b70');
+ // sneakers
+ poly([[x-21,y+1],[x-3,y+1],[x+1,y+10],[x-25,y+10]],'#25283a','#b9b6c8');
+ poly([[x+5,y+1],[x+23,y+1],[x+29,y+10],[x+5,y+10]],'#25283a','#b9b6c8');
+ // hoodie body
+ poly([[x-25,y-92],[x+25,y-92],[x+31,y-42],[x-30,y-42]],'#9c9eac','#5e5a70');
+ // arms
+ poly([[x-24,y-86],[x-38,y-53],[x-29,y-48],[x-13,y-75]],'#9b9dab','#5e5a70');
+ poly([[x+24,y-86],[x+38,y-53],[x+28,y-48],[x+13,y-75]],'#9b9dab','#5e5a70');
+ // shirt
+ poly([[x-10,y-89],[x+10,y-89],[x+15,y-47],[x-14,y-47]],'#f0edf0');
+ // hoodie strings + pendant
+ ctx.strokeStyle='#565266';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-7,y-88);ctx.lineTo(x-5,y-63);ctx.moveTo(x+7,y-88);ctx.lineTo(x+5,y-63);ctx.stroke();
+ ctx.beginPath();ctx.arc(x,y-65,4,0,7);ctx.strokeStyle='#ead4a2';ctx.stroke();
+ // neck and face
+ rect(x-8,y-111,16,17,'#dca98f');
+ ctx.fillStyle='#dca98f';ctx.beginPath();ctx.ellipse(x,y-123,22,27,0,0,7);ctx.fill();
+ // hair curls
+ ctx.fillStyle='#17131f';for(let i=0;i<11;i++){let a=i/11*Math.PI*2;ctx.beginPath();ctx.arc(x+Math.cos(a)*16,y-145+Math.sin(a)*9,9,0,7);ctx.fill()}
+ ctx.beginPath();ctx.ellipse(x,y-137,21,14,0,Math.PI,Math.PI*2);ctx.fill();
+ // eyes
+ ctx.fillStyle='#211727';ctx.beginPath();ctx.ellipse(x-8,y-123,3,4,0,0,7);ctx.ellipse(x+8,y-123,3,4,0,0,7);ctx.fill();
+ ctx.strokeStyle='#8c5558';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-5,y-111);ctx.lineTo(x+5,y-111);ctx.stroke();
+ // hoodie hood
+ ctx.strokeStyle='#c0bdca';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y-111,25,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+}
+function draw(){
+ drawRoom();
+ // object glows
+ for(const o of objects){if(o.id==='pc'||o.id==='box'||o.id==='shelf'||o.id==='bed'||o.id==='door'){ctx.beginPath();ctx.arc(o.x,o.y,12,0,7);ctx.fillStyle='#e69be833';ctx.fill()}}
+ drawBoy();
+ // character name
+ text('abdeljalil',boy.x-34,boy.y+28,11,'#e9b4f1');
+}
+
+const roomMusic=document.getElementById('roomMusic');
+let musicStarted=false;
+function startRoomMusic(){
+  if(musicStarted||!roomMusic)return;
+  musicStarted=true;
+  roomMusic.volume=0.55;
+  roomMusic.play().catch(()=>{musicStarted=false;});
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,startRoomMusic,{once:false}));
+
+function loop(){
+ if(!locked){
+  let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;
+  if(dx||dy){let len=Math.hypot(dx,dy);boy.x+=dx/len*2.7;boy.y+=dy/len*2.7;boy.walk+=.22;boy.dir=dx||boy.dir}
+  boy.x=Math.max(35,Math.min(970,boy.x));boy.y=Math.max(285,Math.min(585,boy.y));
+  near=null;let best=999;for(const o of objects){let d=Math.hypot(boy.x-o.x,boy.y-o.y);if(d<o.r&&d<best){near=o;best=d}}
+  hint.textContent=near?near.msg:'Explore the room and find your birthday surprise.';
+ }
+ draw();requestAnimationFrame(loop);
+}
+function interact(){
+ if(locked)return;
+ if(!near){say('Nothing here... keep exploring!');return}
+ if(near.id==='pc'){locked=true;desktop.style.display='flex'}
+ else if(near.id==='shelf')say('You found a hidden note: “The best surprises are worth exploring for.”');
+ else if(near.id==='bed')say('Checkpoint unlocked. Take a little break, Player_01.');
+ else if(near.id==='box'){foundGift=true;openApp('gift');}
+ else if(near.id==='door'){if(foundGift){openApp('birthday')}else{say('It is locked. Maybe there is a gift somewhere in the room.')}}
+}
+function say(s){toast.textContent=s;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}
+function closeOverlay(){desktop.style.display='none';locked=false}
+function closeApp(){appview.style.display='none';if(returnToDesktop){desktop.style.display='flex';locked=true}else{desktop.style.display='none';locked=false}returnToDesktop=false}
+function openApp(which){
+  if(which==='message'){
+    const entered=prompt('Secret.txt is locked. Enter the birthday password (DD/MM/YYYY):');
+    if(entered===null)return;
+    if(entered.trim()!=='19/12/2006'){say('Wrong password. Try again!');return;}
+  }
+ returnToDesktop=desktop.style.display==='flex';desktop.style.display='none';locked=true;appview.style.display='flex';
+ const title=document.getElementById('appTitle'),content=document.getElementById('appContent');
+ const pages={
+ message:['Secret.txt','<h2>A little secret ♡</h2><p>Happy 19th birthday Abdouuu ❤️<br>I wish you all the happiness in the world because you truly deserve the best I just want you to know how much you mean to me and how lucky I feel to have you in my life Abdou, I love u more than words can ever explain w sometimes I wish you could see yourself through my eyes to understand how special you are to me</p><p>I don’t want you to be just a part of my life for a little while, I want you to stay I want more memories with you, more laughs, more beautiful moments and even the difficult days as long as we’re facing them together. Rani baghyatek tgeod m3aya, today, tomorrow and for a long time</p><p>I hope this new year brings you success and everything your heart wishes for. And I hope I can always be one of the reasons behind your smile</p><p>Just remember that you’re loved and so precious to me. Je tiens énormément à toi❤️<br>Happy birthday once again my favorite person. I love you endlessly❤️</p>'],
+ birthday:['Birthday.exe','<h2>HAPPY BIRTHDAY! 🎂</h2><p>Achievement unlocked: another year of being awesome.</p><p>Wishing you a year full of wins, new adventures, and beautiful moments.</p>'],
+ game:['Mini Game','<h2>Quick challenge 🎮</h2><p>Choose the birthday cake with the most candles:</p><button class="choice" onclick="say(\'Correct! You win +100 birthday points 🎉\')">🎂 18 candles</button><button class="choice" onclick="say(\'Not quite! Try again 😄\')">🧁 2 candles</button>'],
+ gift:['Birthday Gift Unlocked!','<div class="gift-pop">🎁</div><h2 style="text-align:center">SURPRISE! 🎉</h2><div class="gift-note"><p><b>You found the birthday gift!</b></p><p>This little gift comes with one wish: may your next chapter be full of great adventures, happy moments, and new achievements.</p><p style="font-size:25px">♡ ✦ ♡</p></div><p style="text-align:center">The computer still has another surprise waiting for you...</p>'],
+  dance:['Celebration Dance 💃','<h2>Let’s celebrate, abdeljalil! 🎉</h2><p>Enjoy your birthday dance!</p><video controls playsinline preload="metadata" style="display:block;width:100%;max-height:58vh;border-radius:12px;background:#080610"><source src="snaptik_7500002251545693486_v3.mp4" type="video/mp4">Your browser does not support this video.</video>']
+ };
+ title.textContent=pages[which][0];content.innerHTML=pages[which][1];
+}
+document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key.toLowerCase()==='e'||e.key==='Enter')interact();if(e.key==='Escape'){if(appview.style.display==='flex')closeApp();else closeOverlay()}});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('#touch button').forEach(b=>{let k={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[b.dataset.dir];b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.getElementById('interact').addEventListener('click',interact);
+loop();
+</script></body></html>
